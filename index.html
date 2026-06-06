@@ -1,0 +1,368 @@
+<!-- =====================================================================
+  VITRINE DA PLANILHA — Widget HTML para Elementor
+  Aulão IBS/CBS no Simples — Academia Elite Fiscal
+  Carrossel dos 3 prints (Dashboard / Base_Dados / Calc_Convencional)
+
+  COMO USAR:
+  1. Suba os 3 prints na Biblioteca de Mídia do WordPress e copie as URLs.
+  2. No Elementor, arraste o widget "HTML" para a seção e cole tudo isto.
+  3. Troque as 3 URLs em --shot-1, --shot-2, --shot-3 (no :root abaixo).
+  4. Troque o link do botão (href="#checkout").
+
+  ⚠️ REGRA DE OURO: se algum print mostrar o VEREDITO (seção 4 — qual
+  regime vence + economia em R$), borre/apague isso NA PRÓPRIA IMAGEM
+  antes de subir. A tarja via CSS é só visual.
+
+  SPECS APLICADAS:
+  - Fundo da seção: #020B0F
+  - Título: Poppins 42px regular #DCF1FB | acento bold #29A5DF
+  - Texto corrido: Poppins 18px regular #D2D9DD
+===================================================================== -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<div class="rv-vitrine">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+    .rv-vitrine{
+      /* >>> PRINTS <<<  (agora apontando p/ arquivos locais, só pra PREVIEW.
+         Ao subir no WordPress, troque cada url() pela URL da Biblioteca de Mídia) */
+      --shot-1: url('assets/desktop/01-dashboard.webp');         /* Dashboard */
+      --shot-2: url('assets/desktop/02-base-de-dados.webp');     /* Base_Dados */
+      --shot-3: url('assets/desktop/03-calc-convencional.webp'); /* Calc_Convencional */
+      --shot-4: url('assets/desktop/04-calc-hibrido.webp');      /* Calc_Hibrido */
+
+      /* Versões MOBILE (retrato 382x827) — usadas só abaixo de 680px. */
+      --shot-1-m: url('assets/mobile/01-dashboard.webp');
+      --shot-2-m: url('assets/mobile/02-base-de-dados.webp');
+      --shot-3-m: url('assets/mobile/03-calc-convencional.webp');
+      --shot-4-m: url('assets/mobile/04-calc-hibrido.webp');
+
+      /* Paleta */
+      --bg: #020B0F;
+      --title: #DCF1FB;
+      --accent: #29A5DF;
+      --text: #D2D9DD;
+      --chrome: #0A141B;        /* moldura/abas */
+      --chrome-2: #0E1A22;
+      --line: rgba(41,165,223,.18);
+
+      position: relative;
+      background: var(--bg);
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      padding: 64px 16px;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .rv-vitrine *{ box-sizing: border-box; }
+
+    /* brilho de fundo */
+    .rv-vitrine::before{
+      content:""; position:absolute; top:-10%; left:50%; transform:translateX(-50%);
+      width: 760px; height: 760px; max-width:110%;
+      background: radial-gradient(circle, rgba(41,165,223,.18) 0%, rgba(41,165,223,0) 60%);
+      pointer-events:none; z-index:0;
+    }
+
+    .rv-inner{ position:relative; z-index:1; max-width: 980px; margin:0 auto; }
+
+    /* ---- Cabeçalho ---- */
+    .rv-eyebrow{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size: 13px; font-weight: 600; letter-spacing:.06em; text-transform:uppercase;
+      color: var(--accent);
+      border:1px solid var(--line); background: rgba(41,165,223,.08);
+      padding: 7px 16px; border-radius: 999px; margin-bottom: 22px;
+    }
+    .rv-eyebrow::before{ content:"●"; font-size:8px; }
+
+    .rv-title{
+      font-size: 42px; line-height:1.14; font-weight: 400;
+      color: var(--title); margin: 0 0 18px; letter-spacing:-.01em;
+    }
+    .rv-title b{ font-weight: 700; color: var(--accent); }
+
+    .rv-sub{
+      font-size: 18px; font-weight: 400; color: var(--text);
+      max-width: 640px; margin: 0 0 36px; line-height: 1.6;
+    }
+
+    /* ---- Moldura tipo "app" da planilha ---- */
+    .rv-frame{
+      position: relative; border-radius: 16px; overflow: hidden;
+      background: var(--chrome); border: 1px solid var(--line);
+      box-shadow: 0 40px 90px -30px rgba(0,0,0,.85),
+                  0 0 0 1px rgba(255,255,255,.02) inset,
+                  0 0 60px -20px rgba(41,165,223,.35);
+    }
+    .rv-topbar{
+      display:flex; align-items:center; gap:8px;
+      padding: 12px 16px; background: var(--chrome-2);
+      border-bottom: 1px solid var(--line);
+    }
+    .rv-dot{ width:11px; height:11px; border-radius:50%; }
+    .rv-dot.r{ background:#ff5f57; } .rv-dot.y{ background:#febc2e; } .rv-dot.g{ background:#28c840; }
+    .rv-tabname{
+      margin-left: 10px; font-size: 13px; font-weight:500; color: #8aa0ad;
+    }
+
+    /* ---- Carrossel ---- */
+    .rv-stage{ position: relative; overflow: hidden; }
+    .rv-track{ display:flex; transition: transform .45s cubic-bezier(.4,0,.2,1); }
+    .rv-slide{
+      position: relative; flex: 0 0 100%;
+      aspect-ratio: 16 / 9;
+      background-size: cover; background-position: top center; background-repeat:no-repeat;
+      -webkit-user-select:none; user-select:none; -webkit-user-drag:none;
+    }
+    .rv-slide.s1{ background-image: var(--shot-1); }
+    .rv-slide.s2{ background-image: var(--shot-2); }
+    .rv-slide.s3{ background-image: var(--shot-3); }
+    .rv-slide.s4{ background-image: var(--shot-4); }
+
+    /* camada que bloqueia clique-direito/arraste sobre a imagem */
+    .rv-guard{ position:absolute; inset:0; z-index:3; }
+
+    /* chip "prévia" no canto */
+    .rv-chip{
+      position:absolute; top:12px; right:12px; z-index:4;
+      display:inline-flex; align-items:center; gap:6px;
+      font-size:12px; font-weight:600; color:#cfe9f7;
+      background: rgba(2,11,15,.72); border:1px solid var(--line);
+      padding: 6px 12px; border-radius: 999px; backdrop-filter: blur(4px);
+    }
+    .rv-chip svg{ width:13px; height:13px; }
+
+    /* tarja/cadeado do veredito (só no slide 1 por padrão) */
+    .rv-lock{
+      position:absolute; z-index:4; inset:auto 0 0 0; height: 26%;
+      background: linear-gradient(180deg, rgba(2,11,15,0) 0%, rgba(2,11,15,.55) 45%, rgba(2,11,15,.94) 100%);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+      padding: 0 16px 18px; text-align:center;
+    }
+    .rv-lock-badge{
+      display:inline-flex; align-items:center; gap:8px;
+      background: var(--accent); color:#02141d; font-weight:700; font-size:14px;
+      padding: 10px 18px; border-radius: 999px;
+      box-shadow: 0 10px 28px -6px rgba(41,165,223,.6);
+    }
+    .rv-lock-badge svg{ width:16px; height:16px; }
+    .rv-lock-cap{ margin-top:10px; font-size:13px; color:#cfe9f7; font-weight:500; }
+
+    /* setas */
+    .rv-arrow{
+      position:absolute; top:50%; transform:translateY(-50%); z-index:5;
+      width:42px; height:42px; border-radius:50%; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      background: rgba(2,11,15,.7); border:1px solid var(--line); color:#fff;
+      backdrop-filter: blur(4px); transition: background .15s, transform .15s;
+    }
+    .rv-arrow:hover{ background: var(--accent); transform:translateY(-50%) scale(1.06); }
+    .rv-arrow svg{ width:20px; height:20px; }
+    .rv-arrow.prev{ left:14px; } .rv-arrow.next{ right:14px; }
+
+    /* barra de abas (igual rodapé do Sheets) = navegação */
+    .rv-tabs{
+      display:flex; gap:4px; padding: 8px 10px;
+      background: var(--chrome-2); border-top: 1px solid var(--line);
+      overflow-x:auto;
+    }
+    .rv-tab{
+      flex:0 0 auto; cursor:pointer; border:none; background:transparent;
+      font-family:inherit; font-size:13px; font-weight:600; color:#7e94a1;
+      padding: 8px 14px; border-radius: 8px; transition: all .15s; white-space:nowrap;
+    }
+    .rv-tab:hover{ color:#cfe9f7; }
+    .rv-tab.active{ color:#02141d; background: var(--accent); }
+
+    /* ---- CTA ---- */
+    .rv-cta{
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      gap:18px; margin-top:32px; padding: 22px 24px;
+      background: var(--chrome); border:1px solid var(--line); border-radius:14px;
+    }
+    .rv-cta-text{ font-size:17px; font-weight:600; color:var(--title); }
+    .rv-cta-text span{ display:block; font-weight:400; font-size:14px; color:var(--text); margin-top:3px; }
+    .rv-btn{
+      display:inline-flex; align-items:center; gap:8px;
+      background: var(--accent); color:#02141d !important; text-decoration:none;
+      font-family:inherit; font-weight:700; font-size:16px; padding:15px 30px; border-radius:12px;
+      box-shadow: 0 14px 32px -8px rgba(41,165,223,.55);
+      transition: transform .15s, box-shadow .15s; white-space:nowrap;
+    }
+    .rv-btn:hover{ transform: translateY(-2px); box-shadow: 0 20px 40px -8px rgba(41,165,223,.65); }
+
+    /* ---- Responsivo ---- */
+    @media (max-width: 680px){
+      .rv-vitrine{ padding: 44px 14px; }
+      .rv-title{ font-size: 30px; }
+      .rv-sub{ font-size: 16px; }
+      .rv-arrow{ width:36px; height:36px; }
+
+      /* prints em RETRATO + imagens mobile (legíveis no celular) */
+      .rv-slide{ aspect-ratio: 382 / 827; background-position: top center; }
+      .rv-slide.s1{ background-image: var(--shot-1-m); }
+      .rv-slide.s2{ background-image: var(--shot-2-m); }
+      .rv-slide.s3{ background-image: var(--shot-3-m); }
+      .rv-slide.s4{ background-image: var(--shot-4-m); }
+
+      /* MOBILE: sem tarja/blur — mantém apenas o badge "Acesso completo no aulão" */
+      .rv-lock{
+        inset: auto 0 0 0; top: auto; height: auto;
+        background: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+        justify-content: flex-end; padding: 0 14px 16px;
+      }
+    }
+    @media (max-width: 560px){
+      .rv-cta{ flex-direction:column; align-items:stretch; text-align:center; }
+      .rv-btn{ justify-content:center; }
+    }
+  </style>
+
+  <div class="rv-inner">
+    <!-- Cabeçalho -->
+    <span class="rv-eyebrow">Reforma Tributária 2027 · IBS &amp; CBS no Simples</span>
+    <h2 class="rv-title">
+      Calcule o novo Simples e saiba se seu cliente paga menos no
+      <b>Híbrido</b> ou no <b>Convencional</b>
+    </h2>
+    <p class="rv-sub">
+      A planilha faz o comparativo automático entre o Simples Convencional e o
+      Simples Híbrido e indica a melhor opção. Navegue pelas abas e veja por dentro 👇
+    </p>
+
+    <!-- Moldura + carrossel -->
+    <div class="rv-frame">
+      <div class="rv-topbar">
+        <span class="rv-dot r"></span><span class="rv-dot y"></span><span class="rv-dot g"></span>
+        <span class="rv-tabname">📊 Simples_CBS_Convencional_vs_Hibrido.xlsx</span>
+      </div>
+
+      <div class="rv-stage">
+        <div class="rv-track">
+
+          <!-- SLIDE 1 — Dashboard (com tarja) -->
+          <div class="rv-slide s1">
+            <div class="rv-guard"></div>
+            <span class="rv-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Prévia
+            </span>
+            <div class="rv-lock">
+              <div class="rv-lock-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Acesso completo no aulão
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 2 — Base de Dados -->
+          <div class="rv-slide s2">
+            <div class="rv-guard"></div>
+            <span class="rv-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Prévia
+            </span>
+          </div>
+
+          <!-- SLIDE 3 — Cálculo Convencional (com tarja do resultado) -->
+          <div class="rv-slide s3">
+            <div class="rv-guard"></div>
+            <span class="rv-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Prévia
+            </span>
+            <div class="rv-lock">
+              <div class="rv-lock-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Acesso completo no aulão
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 4 — Cálculo Híbrido (com tarja do resultado) -->
+          <div class="rv-slide s4">
+            <div class="rv-guard"></div>
+            <span class="rv-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Prévia
+            </span>
+            <div class="rv-lock">
+              <div class="rv-lock-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Acesso completo no aulão
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- setas -->
+        <div class="rv-arrow prev" aria-label="Anterior">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="rv-arrow next" aria-label="Próximo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+      </div>
+
+      <!-- abas (navegação, estilo rodapé do Sheets) -->
+      <div class="rv-tabs">
+        <button class="rv-tab active" data-i="0">Dashboard</button>
+        <button class="rv-tab" data-i="1">Base_Dados</button>
+        <button class="rv-tab" data-i="2">Calc_Convencional</button>
+        <button class="rv-tab" data-i="3">Calc_Hibrido</button>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="rv-cta">
+      <div class="rv-cta-text">
+        Garanta a planilha + o aulão completo
+        <span>Do zero ao cálculo de IBS e CBS no Simples</span>
+      </div>
+      <!-- >>> TROQUE O href PELO SEU LINK DE CHECKOUT <<< -->
+      <a class="rv-btn" href="#checkout">
+        Quero a planilha
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    var box = document.currentScript.closest('.rv-vitrine') || document.currentScript.previousElementSibling;
+    if(!box) return;
+    var track = box.querySelector('.rv-track');
+    var slides = box.querySelectorAll('.rv-slide');
+    var tabs   = box.querySelectorAll('.rv-tab');
+    var total  = slides.length, i = 0;
+
+    function go(n){
+      i = (n + total) % total;
+      track.style.transform = 'translateX(' + (-i*100) + '%)';
+      tabs.forEach(function(t, idx){ t.classList.toggle('active', idx===i); });
+    }
+    box.querySelector('.rv-arrow.prev').addEventListener('click', function(){ go(i-1); });
+    box.querySelector('.rv-arrow.next').addEventListener('click', function(){ go(i+1); });
+    tabs.forEach(function(t){ t.addEventListener('click', function(){ go(+t.dataset.i); }); });
+
+    // swipe no mobile
+    var x0=null;
+    box.querySelector('.rv-stage').addEventListener('touchstart', function(e){ x0=e.touches[0].clientX; }, {passive:true});
+    box.querySelector('.rv-stage').addEventListener('touchend', function(e){
+      if(x0===null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      if(Math.abs(dx)>40){ go(dx<0 ? i+1 : i-1); }
+      x0=null;
+    }, {passive:true});
+
+    // bloqueia clique-direito e arraste
+    box.addEventListener('contextmenu', function(e){ e.preventDefault(); }, false);
+    box.addEventListener('dragstart',  function(e){ e.preventDefault(); }, false);
+  })();
+  </script>
+</div>
